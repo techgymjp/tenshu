@@ -10,8 +10,12 @@ window.Ads = (() => {
         rewarded: 'ca-app-pub-3940256099942544/5224354917',
         banner: 'ca-app-pub-3940256099942544/6300978111',
       },
-      // 本番の広告ユニット。AdMob に「天守 正面を向け！」を登録したら ID を入れる(空の種類は出さない)
-      production: { interstitial: '', rewarded: '', banner: '' },
+      // 本番の広告ユニット（AdMob の Android アプリ「天守 正面を向け！」）。空の種類は出さない
+      production: {
+        interstitial: 'ca-app-pub-6411535997477460/6918368651',
+        rewarded: 'ca-app-pub-6411535997477460/9063672928',
+        banner: 'ca-app-pub-6411535997477460/8231450321',
+      },
     },
   };
   const RETRY_MS = 20000;      // 読み込みに失敗したら少し待って再挑戦する

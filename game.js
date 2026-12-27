@@ -90,6 +90,7 @@ function beginRound(r) {
   G.round = r; S.setKeep(r.keep); S.setTime(timeOf(r)); S.setWeather(r.air || (r.air = airOf(r))); S.marker.visible = false;
   G.theta = 0; G.vel = r.vel0; G.dragging = false; G.keyDir = 0;
   S.spin.rotation.y = r.offset; S.carrier.position.x = 4.5;
+  $('beats').classList.toggle('many', r.P > 6); $('beats').style.setProperty('--n', r.P / 2);
   $('beats').innerHTML = Array.from({ length: r.P }, (_, i) => `<i${i === r.P - 1 ? ' class="k"' : ''}></i>`).join('');
   $('gaugeFill').style.transform = 'scaleX(1)'; $('levelTag').textContent = tagOf(r); stage.classList.toggle('bossMode', r.boss); clue();
   if (r.boss) chip('boss', `<b>${tr('boss')}</b>`); else chip('');

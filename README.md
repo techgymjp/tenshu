@@ -43,8 +43,8 @@
   - リワード広告： BAD のあと「広告を見てやり直す」。同じ城・同じ向きでやり直せる（1 ゲーム 5 回まで。結果とシェア文に回数が出る）
 - ビルドは GitHub Actions（`.github/workflows/android.yml`）。`main` への push のたびに Release `android-latest` の `tenshu.apk` を差し替え、
   署名鍵の Secrets（`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`）があれば Google Play 用の AAB も作る
-- **AdMob の登録後に書き換える所**： `ads.js` の `production`（広告ユニット ID 3 つ）と `android/app/src/main/res/values/strings.xml` の `admob_app_id`。
-  広告ユニット ID が空の種類は本番ビルドで出ない
+- AdMob の ID： 広告ユニット 3 つは `ads.js` の `production`、アプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id`。
+  本番の広告が出るのは AAB だけで、動作確認用の APK はテスト広告
 - ストアの掲載文と画像： `docs/store/`
 
 文言を増やして見出しに新しい漢字を使うときは、`fonts/` に字があるかを確かめてください（ない字は端末の明朝体で出ます）。
