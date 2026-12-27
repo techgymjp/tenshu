@@ -20,7 +20,7 @@ const G = {
   mode: 'title', // title | play | end
   score: 0, combo: 0, maxCombo: 0, lives: 3, counts: [0, 0, 0, 0, 0, 0], log: [],
   theta: 0, vel: 0, dragging: false, keyDir: 0, keySlow: false,
-  round: null, sched: null, paused: false, relax: false, deck: [], bossDeck: []
+  round: null, sched: null, paused: false, relax: false, deck: [], bossDeck: [], from: 0
 };
 let clock = 0; // ゲームの時計。音はこの時計に合わせて鳴らす
 const audioAt = t => (snd.ac ? snd.ac.currentTime + (t - clock) : 0);
@@ -35,7 +35,7 @@ function hud() {
 const tagOf = r => (r.boss ? tr('boss') : tr('level', { n: fmtInt(r.n + 1) })) + ' · ' + nameOf(r.id);
 const GN = ['', '', 'PERFECT', 'GOOD', 'NOT BAD', 'BAD'], SUB = ['', 'godS', 'perfS', 'goodS', 'nbS', 'badS'];
 const gradeName = g => (g === 1 ? tr('god') : GN[g]);
-function chip(cls, html = '') { const c = $('chip'); c.className = 'chip'; c.innerHTML = html; void c.offsetWidth; if (cls) c.className = 'chip show ' + cls; }
+function chip(cls, html = '') { const c = $('chip'); if (cls) c.style.top = `${document.querySelector('.hud').offsetHeight + 12}px`; c.className = 'chip'; c.innerHTML = html; void c.offsetWidth; if (cls) c.className = 'chip show ' + cls; }
 function clue(id) { const c = $('clue'); c.classList.toggle('on', !!id); if (id) { c.innerHTML = '<b></b><span></span>'; c.firstChild.textContent = nameOf(id); c.lastChild.textContent = clueOf(id); } }
 function refresh() {
   applyI18n(); hud(); document.title = tr('title'); $('howtoLink').href = `howto.html?lang=${lang}`; $('sndBtn').classList.toggle('off', snd.muted);
@@ -54,13 +54,15 @@ function draw(n) { // 同じ城が続かないよう、使い切るまでは出�
 function makeRound(n, t0) {
   const boss = isBoss(n), dir = Math.random() < 0.5 ? 1 : -1;
   if (boss && !G.bossDeck.length) G.bossDeck = n < 8 ? ['shimabara', ...shuffle(BOSSES.filter(b => b !== 'shimabara'))] : shuffle(BOSSES);
-  return { n, t0, bl: beatOf(n), P: (boss ? 6 : 4) * (G.relax ? 2 : 1), boss, id: boss ? G.bossDeck.shift() : draw(n), season: pick(['spring', 'summer', 'autumn', 'winter']),
+  return { n, t0, bl: beatOf(n), P: (boss ? 6 : 4) * (G.relax ? 2 : 1), boss, id: boss ? G.bossDeck.shift() : draw(n), season: ['spring', 'summer', 'autumn', 'winter'][Math.floor(n / 2) % 4],
     offset: rand(50, 310) / DEG, vel0: boss ? dir * rand(9, 12) * (G.relax ? 0.7 : 1) : n >= 4 ? dir * Math.min(G.relax ? 3 : 5, rand(1.5, 2 + n * 0.15)) : 0,
     free: boss, judged: false, grade: 0, keep: null, next: null, last: false };
 }
 const ensureNext = r => (r.next || r.last ? r.next : (r.next = makeRound(r.n + 1, r.t0 + (r.P + 3) * r.bl + beatOf(r.n + 1))));
 const prepare = r => { if (!r.keep) r.keep = buildKeep(r.id, r.season); };
-const timeOf = r => (r.boss ? 'night' : ['day', 'dusk', 'dawn'][Math.floor(r.n / 3) % 3]);
+// 季節は 2 城ごとに春夏秋冬と巡り、時刻は 1 城ずれて変わる。時刻の始まりと天気は毎回ちがう
+const timeOf = r => (r.boss ? 'night' : ['day', 'dusk', 'night', 'dawn'][(Math.floor((r.n + 1) / 2) + G.from) % 4]);
+const airOf = r => pick(r.season === 'winter' ? ['snow', 'snow', 'clear', 'cloudy'] : r.boss ? ['clear', 'clear', 'fog'] : r.n < 1 ? ['clear'] : ['clear', 'clear', 'clear', 'cloudy', 'rain', 'fog']);
 
 // ---------------- 進行 ----------------
 let starting = false;
@@ -68,7 +70,7 @@ async function startGame(relax = G.relax) {
   if (starting) return; starting = true;
   await Promise.all([loaded, snd.unlock()]); starting = false; // 音の準備がすべて終わってから始める
   dropNext();
-  Object.assign(G, { mode: 'play', relax, score: 0, combo: 0, maxCombo: 0, lives: 3, counts: [0, 0, 0, 0, 0, 0], log: [], paused: false, deck: [], bossDeck: [] });
+  Object.assign(G, { mode: 'play', relax, score: 0, combo: 0, maxCombo: 0, lives: 3, counts: [0, 0, 0, 0, 0, 0], log: [], paused: false, deck: [], bossDeck: [], from: pick([0, 0, 1, 2, 3]) });
   for (const p of ['titlePanel', 'endPanel', 'pauseMenu']) $(p).hidden = true;
   stage.classList.remove('title', 'end'); hud(); snd.play('start');
   const n0 = Math.max(0, parseInt(new URLSearchParams(location.search).get('lv')) || 0); G.practice = n0 > 0; // 確認用：?lv=N で途中から（記録は残さない）
@@ -76,7 +78,7 @@ async function startGame(relax = G.relax) {
   G.sched = { round: r, idx: -4, time: r.t0 - r.bl }; snd.newMotif(r.n, r.boss); beginRound(r);
 }
 function beginRound(r) {
-  G.round = r; S.setKeep(r.keep); S.setTime(timeOf(r)); S.marker.visible = false;
+  G.round = r; S.setKeep(r.keep); S.setTime(timeOf(r)); S.setWeather(airOf(r)); S.marker.visible = false;
   G.theta = 0; G.vel = r.vel0; G.dragging = false; G.keyDir = 0;
   S.spin.rotation.y = r.offset; S.carrier.position.x = 4.5;
   $('beats').innerHTML = Array.from({ length: r.P }, (_, i) => `<i${i === r.P - 1 ? ' class="k"' : ''}></i>`).join('');
@@ -213,7 +215,7 @@ function shift(dt) {
   side += (to - side) * (1 - Math.exp(-dt * 5)); if (Math.abs(side) < 0.001 && !to) { if (S.camera.view) S.camera.clearViewOffset(); } else S.camera.setViewOffset(W, H, side * W, 0, W, H);
 }
 function idle(dt) {
-  if (titleT > 12) { S.setTime(pick(['day', 'dawn', 'dusk'])); S.setKeep(buildKeep(first ? 'himeji' : pick(IDS), first ? 'spring' : undefined)); S.spin.rotation.y = -0.6; titleT = 0; if (first) { S.snapCamera(target()); first = false; } }
+  if (titleT > 12) { const s = first ? 'spring' : pick(['spring', 'spring', 'summer', 'autumn', 'winter']); S.setTime(first ? 'day' : pick(['day', 'dawn', 'dusk', 'night'])); S.setWeather(first ? 'clear' : pick(s === 'winter' ? ['snow', 'clear'] : ['clear', 'clear', 'cloudy', 'fog'])); S.setKeep(buildKeep(first ? 'himeji' : pick(IDS), s)); S.spin.rotation.y = -0.6; titleT = 0; if (first) { S.snapCamera(target()); first = false; } }
   titleT += dt; S.carrier.position.x = 0; S.spin.rotation.y += dt * 0.25;
 }
 function play(dt) {
@@ -231,7 +233,7 @@ function play(dt) {
     if (lit !== r.lit) { r.lit = lit; $('beats').querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i < lit)); if (r.boss && lit === 1) chip(''); }
     if (b >= r.P) judge();
   }
-  if (r.godT0) { const g = clock - r.godT0; r.keep.setGlow(g > 2.6 ? 0 : Math.min(1, g * 4) * (0.55 + 0.45 * Math.cos(g * 7)) * (1 - g / 2.6)); if (g > 2.6) r.godT0 = 0; }
+  if (r.godT0) { const g = clock - r.godT0; r.keep.setGlow(g > 2.6 ? 0 : 0.8 * Math.min(1, g * 4) * (1 - g / 2.6)); if (g > 2.6) r.godT0 = 0; }
   if (r.fallT0) r.keep.updateFall(clock - r.fallT0);
   if (b >= r.P + 1.6 && !r.last) { const nx = ensureNext(r); if (nx && !nx.keep) prepare(nx); }
   if (b >= r.P + 2.6) { chip(''); clue(); }

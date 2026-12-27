@@ -50,7 +50,7 @@ h1{margin:0;font:800 clamp(38px,11vw,72px)/1.12 var(--head);text-wrap:balance;wo
 .lives i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#4a5560 0 26%,#b9c3cc 28% 40%,#66727e 42% 64%,#c5ced6 66%);box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .lives i.lost{background:none;border:2px dashed rgba(255,255,255,.4);box-shadow:none}
 .ico{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--shade);font-size:18px;line-height:1;cursor:pointer;pointer-events:auto;padding:0}
-.levelTag{font-size:14px;line-height:1.35;font-weight:700;padding:5px 10px;background:var(--shade);border-radius:3px}
+.levelTag{font:800 clamp(22px,6.2vw,30px)/1.25 var(--head);padding:5px 14px 6px;background:var(--shade);border-radius:3px}
 .bossMode .levelTag{background:#8e1a10}
 .beats{display:flex;gap:6px;flex:none;direction:ltr}
 .beats i{width:14px;height:14px;border-radius:50%;border:2px solid var(--paper);background:rgba(0,0,0,.35)}

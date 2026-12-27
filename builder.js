@@ -164,7 +164,7 @@ function gable(T, kind, w, h, len, L, o = {}) {
       if (o.gold) for (const s2 of [-1, 1]) T.fan('gold', [[-0.22, -0.12], [0.22, -0.12], [0.22, 0.12], [-0.22, 0.12]].map(([x, q]) => [x + s2 * a * 0.86, q + y(0.86) - bw * 0.5]), ov + 0.05, E);
     }
     if (kind === 'chi' && w > 2.6 && !o.gold && T.detail) for (let x = -a * 0.5; x <= a * 0.5; x += 0.16) T.box('barD', x, 0.05, 0.02, 0.05, Math.max(0.05, y(x / a) - 0.55), 0.05, E); // 木連格子
-    T.box('ridge', 0, h - 0.05, ov - 0.02, 0.34, 0.42, 0.12, E); // 鬼瓦
+    T.box('ridge', 0, h - 0.05, ov + 0.02, 0.34, 0.42, 0.12, E); // 鬼瓦
   }
   // 大棟
   T.box('ridge', 0, h - 0.06, (z0 + z1) / 2, 0.24, 0.26, z0 - z1, L); T.box('ridge', 0, h + 0.18, (z0 + z1) / 2, 0.34, 0.07, z0 - z1, L);
@@ -217,12 +217,12 @@ function keep(T, S, top) {
   T.box(stone, 0, bh - 0.02, 0, t0.w + 0.44, 0.04, (t0.oct ? t0.w : t0.d) + 0.44);
   let y = bh; // いまの重の床
   tiers.forEach((t, i) => {
-    const P = polyOf(t), nx = tiers[i + 1], last = !nx, E = edges(P), e = t.e ?? 0.8, Y = y + t.h, yb = i ? y - 1.6 : y;
+    const P = polyOf(t), nx = tiers[i + 1], last = !nx, E = edges(P), e = t.e ?? 0.8, Y = y + t.h, yb = i && !tiers[i - 1].flush ? y - 1.6 : y; // 屋根なしで続く階は、壁どうしが同じ面で重ならないように
     // 壁
     E.forEach(([A, B], j) => {
       const f = faceName(j, E.length), wall = per(t.wall || 'W', f), M = edgeFrame(A, B), w = Math.hypot(B[0] - A[0], B[1] - A[1]);
       const low = { W: 'plaster', K: 'plank', KW: 'plank', KG: 'lacq', KB: 'copper', R: 'redwall', I: 'iron', WD: 'woodwall', WL: 'woodwall', GD: 'goldwall' }[wall], high = { KW: 'plaster', KB: 'plaster', WL: 'plaster' }[wall] || low;
-      const ys = y + t.h * (t.split ?? 0.6), strip = (k, a, b) => T.grid(k, 1, 4, (u, v) => { const q = lerp(a, b, v), x = (u - 0.5) * w; return [x, q, 0, x / 2.4, q / 2.4, 1 - 0.5 * Math.max(0, (q - (Y - 0.75)) / 0.75)]; }, M);
+      const ys = y + t.h * (t.split ?? 0.6), strip = (k, a, b) => T.grid(k, 1, 6, (u, v) => { const q = lerp(a, b, v), x = (u - 0.5) * w; return [x, q, 0, x / 2.4, q / 2.4, (1 - 0.55 * Math.pow(Math.max(0, (q - (Y - 0.9)) / 0.9), 0.8)) * (i ? 0.82 + 0.18 * Math.min(1, Math.max(0, (q - y) / 0.5)) : 1)]; }, M);
       if (high !== low) { strip(low, yb, ys); strip(high, ys, Y + 0.02); T.box('barD', 0, ys - 0.04, 0.03, w + 0.06, 0.09, 0.08, M); } else strip(low, yb, Y + 0.02);
       const bay = (S.bays || []).some(q => q.t === i && q.f.includes(f));
       if (!bay) windows(T, M, per(t.win, f), w, t.h, wall, y);
@@ -235,7 +235,7 @@ function keep(T, S, top) {
       const rp = polyOf(t, 0.5), m = { red: 'red', black: 'lacq', wood: 'wood' }[t.rail];
       edges(rp).forEach(([A, B]) => {
         const M = edgeFrame(A, B), w = Math.hypot(B[0] - A[0], B[1] - A[1]);
-        T.box(m, 0, y - 0.1, -0.3, w, 0.12, 0.62, M);
+        T.box(m, 0, y - 0.1, -0.3, w - 0.02, 0.15, 0.62, M);
         for (const q of [0.2, 0.36, 0.5]) T.box(m, 0, y + q, 0, w + 0.12, 0.05, 0.06, M);
         const n = Math.max(2, Math.round(w / 0.9)); for (let q = 0; q <= n; q++) T.box(m, (q / n - 0.5) * w, y, 0, 0.08, 0.56, 0.08, M);
       });
@@ -246,7 +246,7 @@ function keep(T, S, top) {
       t.yE = Y; y = Y; return;
     }
     // 屋根
-    const yE = Y - e * 0.3, eP = polyOf(t, e), lift = Math.min(0.42, 0.045 * t.w), g = { gold: S.gold };
+    const yE = Y - e * 0.3, eP = polyOf(t, e), lift = Math.min(0.55, 0.058 * t.w), g = { gold: S.gold };
     let yN;
     if (last || t.big) {
       const ax = (last ? S.ridge : t.big) || (t.w >= t.d ? 'x' : 'z'), rh = last ? S.topH : t.bh * 0.78;
@@ -329,7 +329,7 @@ export function buildCastle(T, S) {
 // ---------------- 木 ----------------
 export function tree(T, x, z, kind, s, y0 = 0) {
   const L = new THREE.Matrix4().makeTranslation(x, y0, z).multiply(new THREE.Matrix4().makeRotationY(rand(0, TAU))).multiply(new THREE.Matrix4().makeScale(s, s, s));
-  const cols = { pine: [[0.13, 0.24, 0.12], [0.2, 0.33, 0.16]], sakura: [[0.95, 0.66, 0.74], [1, 0.86, 0.9]], green: [[0.2, 0.36, 0.12], [0.4, 0.56, 0.2]], momiji: [[0.7, 0.13, 0.05], [0.95, 0.42, 0.1]], snow: [[0.55, 0.62, 0.64], [0.95, 0.97, 1]] }[kind];
+  const cols = { pine: [[0.13, 0.24, 0.12], [0.2, 0.33, 0.16]], sakura: [[0.95, 0.66, 0.74], [1, 0.86, 0.9]], green: [[0.2, 0.36, 0.12], [0.4, 0.56, 0.2]], momiji: [[0.7, 0.13, 0.05], [0.95, 0.42, 0.1]], snow: [[0.55, 0.62, 0.64], [0.95, 0.97, 1]], bg: [[0.42, 0.42, 0.42], [1, 1, 1]] }[kind];
   const pine = kind === 'pine' || kind === 'snow', bend = rand(-0.25, 0.25);
   T.tube('bark', [[0, 0, 0], [bend, 0.5, 0.05], [-bend * 0.4, 1, 0], [bend * 0.3, 1.5, 0]], v => 0.1 * (1.15 - v), 5, L);
   const pads = pine ? [[bend * 0.3, 1.65, 0, 0.6, 0.24], [0.5, 1.2, 0.1, 0.5, 0.18], [-0.52, 1.0, -0.1, 0.55, 0.18], [0.1, 0.95, 0.5, 0.45, 0.16], [0, 1.25, -0.5, 0.45, 0.16]] : [[0, 1.6, 0, 0.75, 0.55], [0.45, 1.25, 0.2, 0.55, 0.4], [-0.45, 1.3, -0.15, 0.6, 0.42]];
