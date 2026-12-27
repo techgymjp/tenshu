@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js';
 import { Builder, buildCastle, tree, rand, pick, TAU } from './builder.js';
+import { buildLantern } from './lantern.js';
 import { CASTLES } from './castles.js';
 
 // スマホ・タブレットでは軽い描画にする（瓦の立体、背景のぼかしを省き、解像度と影を下げる）
@@ -90,6 +91,7 @@ float n3(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mi
 const WEAR = {
   plaster: 'diffuseColor.rgb *= vec3(1.) - vec3(.13,.16,.21)*smoothstep(.42,.9,n3(vP*vec3(5.,.45,5.))) - vec3(.08,.10,.14)*smoothstep(.35,.85,n3(vP*.8));',
   stone: 'diffuseColor.rgb *= .70+.52*n3(vP*.9); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.66,.82,.46), smoothstep(.5,.8,n3(vP*2.6))*smoothstep(2.4,.0,vP.y)*.8);',
+  lantern: 'diffuseColor.rgb *= .76+.42*n3(vP*7.); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.60,.80,.40), smoothstep(.52,.82,n3(vP*5.+3.))*.75);',
   roof: 'diffuseColor.rgb *= (.84+.28*h3(floor(vP*vec3(2.9,3.,2.9)+.013)))*(.84+.32*n3(vP*.7));',
   wood: 'diffuseColor.rgb *= .74+.5*n3(vP*vec3(3.,.5,3.));'
 };
@@ -107,6 +109,7 @@ const MK = {
   rib: () => worn('roof', std({ roughness: 0.55 })), ridge: () => worn('roof', std({ roughness: 0.6 })),
   eave: () => std({ color: '#c9c6bd' }), soffit: () => std({ map: tex('rafters') }), soffitW: () => std({ map: tex('raftersW') }),
   stone: () => worn('stone', std({ map: tex('stone'), normalMap: nrm('stone', 3), roughness: 0.95 })), stoneL: () => worn('stone', std({ map: tex('stone'), color: '#fff2dc', roughness: 0.95 })),
+  lantern: () => worn('lantern', std({ map: tex('granite'), ...(LOW ? {} : { normalMap: nrm('granite', 1.6) }), color: '#cfcabd', roughness: 0.95 })),
   stoneB: () => worn('stone', std({ map: tex('granite'), color: '#d8d3c6', roughness: 0.95 })), stoneC: () => worn('stone', std({ map: tex('stone'), color: '#e4dfd3', roughness: 0.95 })),
   plaster: () => worn('plaster', std({ map: tex('plaster') })), gface: () => worn('plaster', std({ map: tex('plaster') })), plank: () => worn('wood', std({ map: tex('plank'), normalMap: nrm('plank', 2), roughness: 0.6 })),
   iron: () => std({ map: tex('iron'), roughness: 0.45, metalness: 0.5 }), copper: () => std({ map: tex('copper'), roughness: 0.5, metalness: 0.2 }),
@@ -390,16 +393,16 @@ export function createScene(canvas) {
   })();
   const mists = [[-2.4, 0.2, 9, 1.5], [-4.6, 0.7, 15, 2.6], [1.0, -0.22, 6, 0.5]].map(([z, y, w, h], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glowM('#ffffff', false)); m.position.set(0, y, z); m.renderOrder = 5 + i; m.userData.k = [0.75, 0.8, 0.35][i]; scene.add(m); return m; });
   const moon = new THREE.Group(); { const halo = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), glowM('#9db8ff')), disc = new THREE.Mesh(new THREE.CircleGeometry(0.36, 40), new THREE.MeshBasicMaterial({ color: '#fff6dc', transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false })); moon.add(halo, disc); moon.position.set(1.3, 2.62, -17.5); moon.renderOrder = -8; halo.renderOrder = disc.renderOrder = -8; scene.add(moon); }
-  const lampM = new THREE.MeshBasicMaterial({ color: '#2a2018', toneMapped: false }), lampGlow = glowM('#ff9a3c'), poolGlow = glowM('#ff8a30');
-  { // 石灯籠
-    const T = new Builder(false), oct = (y, r, h, c = 1) => { for (const q of [0, Math.PI / 4]) T.box('stoneB', 0, y, 0, r * 2, h, r * 2, new THREE.Matrix4().makeRotationY(q), c); };
-    oct(0, 0.36, 0.14); oct(0.14, 0.13, 0.85); oct(0.99, 0.3, 0.12); oct(1.47, 0.42, 0.1); oct(1.57, 0.28, 0.1); oct(1.67, 0.1, 0.16);
-    for (const [x, z] of [[-0.19, -0.19], [0.19, -0.19], [0.19, 0.19], [-0.19, 0.19]]) T.box('stoneB', x, 1.1, z, 0.09, 0.38, 0.09);
-    const g = T.geometry('stoneB'), lamp = new THREE.BoxGeometry(0.34, 0.36, 0.34);
-    for (const [x, z, s] of [[-1.06, -2.3, 0.3], [1.06, -2.3, 0.3], [-2.7, -2.6, 0.32], [2.7, -2.6, 0.32], [-4.1, -2.9, 0.32], [4.1, -2.9, 0.32]]) {
-      const o = new THREE.Group(); o.position.set(x, FL, z); o.scale.setScalar(s); const st = new THREE.Mesh(g, mat('stoneB')); st.castShadow = false; const l = new THREE.Mesh(lamp, lampM); l.position.y = 1.29;
-      const gl = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), lampGlow); gl.position.set(0, 1.3, 0.35); gl.renderOrder = 4; const po = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 5.5), poolGlow); po.rotation.x = -Math.PI / 2; po.position.y = 0.03; po.renderOrder = 3; o.add(st, l, gl, po); scene.add(o);
-    }
+  const lanterns = []; const lampM = new THREE.MeshBasicMaterial({ color: '#2a2018', toneMapped: false }), lampGlow = glowM('#ff9a3c'), poolGlow = glowM('#ff8a30');
+  { // 石灯籠。同じ形をまとめて描くので、数が増えても軽い
+    const { stone, lamp } = buildLantern(LOW), at = [[-1.06, -2.3, 0.29], [1.06, -2.3, 0.29], [-2.7, -2.6, 0.31], [2.7, -2.6, 0.31], [-4.1, -2.9, 0.31], [4.1, -2.9, 0.31]];
+    const o = new THREE.Object3D(), many = (g, m, x = 0, y = 0, z = 0, rx = 0, order = 0) => {
+      const q = new THREE.InstancedMesh(g, m, at.length); at.forEach(([X, Z, k], i) => { o.position.set(X + x * k, FL + y * k, Z + z * k); o.rotation.set(rx, 0, 0); o.scale.setScalar(k); o.updateMatrix(); q.setMatrixAt(i, o.matrix); });
+      q.frustumCulled = false; q.renderOrder = order; scene.add(q); lanterns.push(q); return q;
+    };
+    many(stone, mat('lantern')).receiveShadow = true; many(lamp, lampM);
+    many(new THREE.PlaneGeometry(3.6, 3.6), lampGlow, 0, 1.49, 0.7, 0, 4); many(new THREE.PlaneGeometry(5.5, 5.5), poolGlow, 0, 0.03, 0, -Math.PI / 2, 3);
+    many(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({ map: soft, color: '#000', transparent: true, opacity: 0.5, depthWrite: false }), 0, 0.012, 0.05, -Math.PI / 2, 1); // 足もとの影
   }
 
   // ---- 時刻 ----
@@ -436,7 +439,7 @@ export function createScene(canvas) {
   }
   const api = {
     renderer, scene, camera, carrier, spin, marker, roll, celebrate, setTime, setWeather,
-    resize(w, h) {
+    resize(w, h) { for (const q of lanterns) q.count = w < h * 0.75 ? 2 : 6; /* 縦画面で見えない外側の灯籠は描かない */
       cw = w; ch = h; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; moon.position.x = w > h ? 3.4 : 1.3; camera.updateProjectionMatrix();
       if (post) { const v = renderer.getDrawingBufferSize(new THREE.Vector2()); post.rt.setSize(v.x, v.y); post.m.uniforms.uRes.value.copy(v); post.m.uniforms.uA.value = v.y * 0.014; post.m.uniforms.uMax.value = v.y * 0.006; }
     },

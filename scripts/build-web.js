@@ -13,7 +13,7 @@ const out = path.join(root, 'www');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
 for (const item of [
-  'index.html', 'howto.html', 'style.css', 'game.js', 'scene.js', 'builder.js', 'castles.js',
+  'index.html', 'howto.html', 'style.css', 'game.js', 'scene.js', 'builder.js', 'lantern.js', 'castles.js',
   'audio.js', 'ads.js', 'i18n.js', 'lang', 'fonts', 'images', 'vendor',
 ]) {
   const src = path.join(root, item);
