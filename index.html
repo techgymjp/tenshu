@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>天守 正面を向け！ / Castle, Face Me!</title>
+<meta name="description" content="回転台に載って流れてくる日本の名城を回し、太鼓の瞬間に正面でピタリと止める3Dゲーム。姫路城、松本城、首里城など23城。">
+<meta property="og:title" content="天守 正面を向け！">
+<meta property="og:description" content="日本の名城を回して、正面でピタリと止めろ！">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://techgymjp.github.io/tenshu/">
+<meta property="og:image" content="https://techgymjp.github.io/tenshu/images/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14181f">
+<link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="vendor/three.module.min.js">
+</head>
+<body class="game">
+<main class="stage title" id="stage">
+  <canvas id="cv"></canvas>
+  <div class="rays" id="rays" aria-hidden="true"></div>
+  <div class="halo" id="halo" aria-hidden="true"></div>
+  <div class="godStamp" id="godStamp" aria-hidden="true"><span class="k">天</span><span class="t" id="godWord"></span></div>
+
+  <div class="hud">
+    <div class="gauge"><i id="gaugeFill"></i></div>
+    <div class="row">
+      <div class="nums"><span><small data-i18n="score"></small><b id="hudScore">0</b></span><span><small data-i18n="combo"></small><b id="hudCombo">0</b></span><span class="lives" id="hudLives" role="img"></span></div>
+      <button class="ico" id="pauseBtn" aria-label="Pause">Ⅱ</button>
+    </div>
+    <div class="row"><div class="levelTag" id="levelTag"></div><div class="beats" id="beats"></div></div>
+  </div>
+  <div class="chip" id="chip" aria-live="polite"></div>
+  <div class="clue" id="clue"></div>
+
+  <div class="tools"><select id="lang" aria-label="Language"></select><button class="ico" id="sndBtn" aria-label="Sound" aria-pressed="true">♪</button></div>
+
+  <section class="titleBox" id="titlePanel">
+    <h1 data-i18n="title"></h1>
+    <p class="catch" data-i18n="catch"></p>
+    <div class="loadBar" id="loadBar"><i></i><span data-i18n="loading"></span></div>
+    <div class="menu" id="menu" hidden>
+      <button class="btn" id="startBtn" data-i18n="start"></button>
+      <button class="btn sub" id="relaxBtn"><span data-i18n="relax"></span><small data-i18n="relaxNote"></small></button>
+      <a class="link" id="howtoLink" href="howto.html" data-i18n="how"></a>
+    </div>
+  </section>
+
+  <section class="panel" id="pauseMenu" hidden>
+    <h2 data-i18n="paused"></h2>
+    <button class="btn" id="pauseResume" data-i18n="resume"></button>
+    <button class="linkBtn" id="pauseTitle" data-i18n="toTitle"></button>
+  </section>
+
+  <section class="panel wide" id="endPanel" hidden>
+    <p class="small" data-i18n="end"></p>
+    <p class="total" id="total">0</p>
+    <p class="rank" id="rank"></p>
+    <p class="best" id="best"></p>
+    <div class="tally" id="tally"></div>
+    <button class="btn" id="againBtn" data-i18n="again"></button>
+    <button class="linkBtn" id="endTitle" data-i18n="toTitle"></button>
+    <h3 data-i18n="share"></h3>
+    <div class="share">
+      <a class="sbtn x" id="shX" target="_blank" rel="noopener">X</a>
+      <a class="sbtn line" id="shLine" target="_blank" rel="noopener">LINE</a>
+      <a class="sbtn fb" id="shFb" target="_blank" rel="noopener">Facebook</a>
+      <button class="sbtn" id="shNative" hidden data-i18n="more"></button>
+      <button class="sbtn" id="copyBtn" data-i18n="copy"></button>
+    </div>
+    <h3 data-i18n="log"></h3>
+    <ol class="log" id="log"></ol>
+  </section>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

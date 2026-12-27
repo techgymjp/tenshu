@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>天守 正面を向け！ / Castle, Face Me!</title>
+<link rel="icon" href="images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="doc">
+<header><a class="link home" href="./" data-i18n="toTitle"></a><select id="lang" aria-label="Language"></select></header>
+<main>
+  <h1 data-i18n="how"></h1>
+  <h2 data-i18n="goalT"></h2><p data-i18n="goal"></p>
+  <h2 data-i18n="ctrlT"></h2><ul><li data-i18n="c1"></li><li data-i18n="c2"></li><li data-i18n="c3"></li><li class="pc" data-i18n="pc"></li></ul>
+  <h2 data-i18n="frontT"></h2><p data-i18n="front"></p>
+  <h2 data-i18n="judgeT"></h2>
+  <table><tbody>
+    <tr><th class="g1t" data-i18n="god"></th><td class="num">&lt; 1°</td><td data-i18n="godS"></td></tr>
+    <tr><th class="g2t">PERFECT</th><td class="num">&lt; 6°</td><td data-i18n="perfS"></td></tr>
+    <tr><th class="g3t">GOOD</th><td class="num">&lt; 15°</td><td data-i18n="goodS"></td></tr>
+    <tr><th class="g4t">NOT BAD</th><td class="num">&lt; 25°</td><td data-i18n="nbS"></td></tr>
+    <tr><th class="g5t">BAD</th><td class="num">≥ 25°</td><td data-i18n="badS"></td></tr>
+  </tbody></table>
+  <h2 data-i18n="lives"></h2><p data-i18n="life"></p>
+  <h2 data-i18n="boss"></h2><p data-i18n="bossX"></p>
+  <h2 data-i18n="relax"></h2><p data-i18n="relaxX"></p>
+  <h2 data-i18n="listT"></h2><p class="note" data-i18n="note"></p>
+  <div class="castles" id="castles"></div>
+  <p class="cta"><a class="btn home" href="./" data-i18n="start"></a></p>
+</main>
+<script type="module">
+import { lang, setLang, tr, applyI18n, nameOf, clueOf } from './i18n.js';
+import { IDS } from './castles.js';
+const box = document.getElementById('castles');
+const render = () => {
+  applyI18n(); document.title = `${tr('how')} | ${tr('title')}`; document.querySelectorAll('.home').forEach(a => { a.href = `./?lang=${lang}`; });
+  box.replaceChildren(...IDS.map(id => { const f = document.createElement('figure'); f.innerHTML = `<img src="images/${id}.jpg" loading="lazy" width="480" height="360"><figcaption><b></b><span></span></figcaption>`; f.querySelector('img').alt = nameOf(id); f.querySelector('b').textContent = nameOf(id); f.querySelector('span').textContent = clueOf(id); return f; }));
+};
+document.getElementById('lang').addEventListener('change', async e => { await setLang(e.target.value); render(); });
+await setLang(lang, false); render();
+</script>
+</body>
+</html>
