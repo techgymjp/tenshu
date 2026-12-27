@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>天守 正面を向け！ / Castle, Face Me!</title>
 <meta name="description" content="回転台に載って流れてくる日本の名城を回し、太鼓の瞬間に正面でピタリと止める3Dゲーム。姫路城、松本城、首里城など23城。">
+<!-- web-only -->
 <meta property="og:title" content="天守 正面を向け！">
 <meta property="og:description" content="日本の名城を回して、正面でピタリと止めろ！">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://techgymjp.github.io/tenshu/">
 <meta property="og:image" content="https://techgymjp.github.io/tenshu/images/ogp.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<!-- /web-only -->
 <meta name="theme-color" content="#14181f">
 <link rel="icon" href="images/icon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/shippori-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three.module.min.js">
@@ -49,7 +49,16 @@
       <button class="btn" id="startBtn" data-i18n="start"></button>
       <button class="btn sub" id="relaxBtn"><span data-i18n="relax"></span><small data-i18n="relaxNote"></small></button>
       <a class="link" id="howtoLink" href="howto.html" data-i18n="how"></a>
+      <p class="legal" id="legal" hidden><a id="privacyLink" target="_blank" rel="noopener" data-i18n="privacy"></a><button class="linkBtn" id="adPrivacy" hidden data-i18n="adPrivacy"></button><span id="buildInfo"></span></p>
     </div>
+  </section>
+
+  <section class="panel redo" id="redo" hidden>
+    <h2 data-i18n="redoQ"></h2>
+    <button class="btn" id="redoWatch" data-i18n="redoWatch"></button>
+    <button class="linkBtn" id="redoNext" data-i18n="redoNext"></button>
+    <p class="small" id="redoNote"></p>
+    <i class="redoBar"><b id="redoBar"></b></i>
   </section>
 
   <section class="panel" id="pauseMenu" hidden>
@@ -68,16 +77,25 @@
     <button class="linkBtn" id="endTitle" data-i18n="toTitle"></button>
     <h3 data-i18n="share"></h3>
     <div class="share">
+      <!-- web-only -->
       <a class="sbtn x" id="shX" target="_blank" rel="noopener">X</a>
       <a class="sbtn line" id="shLine" target="_blank" rel="noopener">LINE</a>
       <a class="sbtn fb" id="shFb" target="_blank" rel="noopener">Facebook</a>
+      <!-- /web-only -->
       <button class="sbtn" id="shNative" hidden data-i18n="more"></button>
+      <!-- web-only -->
       <button class="sbtn" id="copyBtn" data-i18n="copy"></button>
+      <!-- /web-only -->
     </div>
     <h3 data-i18n="log"></h3>
     <ol class="log" id="log"></ol>
   </section>
+  <div class="howtoLayer" id="howtoLayer" hidden><iframe id="howtoFrame" title="How to play"></iframe></div>
 </main>
+<!-- 広告（Android アプリのときだけ動く）。ads-config.js と build-info.js はビルドで書き換える -->
+<script src="ads-config.js"></script>
+<script src="build-info.js"></script>
+<script src="ads.js"></script>
 <script type="module" src="game.js"></script>
 </body>
 </html>

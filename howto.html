@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>天守 正面を向け！ / Castle, Face Me!</title>
 <link rel="icon" href="images/icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="doc">
@@ -30,7 +27,7 @@
   <h2 data-i18n="relax"></h2><p data-i18n="relaxX"></p>
   <h2 data-i18n="listT"></h2><p class="note" data-i18n="note"></p>
   <div class="castles" id="castles"></div>
-  <p class="cta"><a class="btn home" href="./" data-i18n="start"></a></p>
+  <p class="cta"><a class="btn home play" href="./" data-i18n="start"></a></p>
 </main>
 <script type="module">
 import { lang, setLang, tr, applyI18n, nameOf, clueOf } from './i18n.js';
@@ -41,6 +38,8 @@ const render = () => {
   box.replaceChildren(...IDS.map(id => { const f = document.createElement('figure'); f.innerHTML = `<img src="images/${id}.jpg" loading="lazy" width="480" height="360"><figcaption><b></b><span></span></figcaption>`; f.querySelector('img').alt = nameOf(id); f.querySelector('b').textContent = nameOf(id); f.querySelector('span').textContent = clueOf(id); return f; }));
 };
 document.getElementById('lang').addEventListener('change', async e => { await setLang(e.target.value); render(); });
+// アプリでは、ゲームの画面に重ねて開かれる。閉じる・始めるはゲーム側に任せる
+if (/[?&]embed=1\b/.test(location.search)) document.querySelectorAll('.home').forEach(a => a.addEventListener('click', e => { e.preventDefault(); parent.postMessage({ howto: a.classList.contains('play') ? 'play' : 'top', lang }, '*'); }));
 await setLang(lang, false); render();
 </script>
 </body>

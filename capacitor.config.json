@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.tenshu",
+  "appName": "天守 正面を向け！",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#14181f"
+  }
+}

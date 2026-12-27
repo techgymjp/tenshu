@@ -1,6 +1,9 @@
 /* 墨色と漆喰の白、朱と金。画面いっぱいの城に、題字と札を重ねる */
 :root{--ink:#14181f;--paper:#f7f3e8;--gold:#e9bf55;--red:#b8301f;--line:rgba(247,243,232,.28);--shade:rgba(14,18,26,.66);
   --head:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif",Georgia,serif;--body:"Hiragino Sans","Yu Gothic","Noto Sans",system-ui,sans-serif}
+@font-face{font-family:"Shippori Mincho";src:url(fonts/shippori-800.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Shippori Mincho";src:url(fonts/shippori-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
+html:lang(vi),html:lang(tr){--head:"Noto Serif",Georgia,"Times New Roman",serif} /* 同梱の字体にない文字がある言語 */
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--ink);-webkit-text-size-adjust:100%}
@@ -89,6 +92,11 @@ select{height:44px;border-radius:22px;border:1px solid var(--line);background:rg
 .shake #cv{animation:shake .5s .1s}
 @keyframes shake{15%{transform:translate(-9px,6px)}30%{transform:translate(8px,-7px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(5px,4px)}80%{transform:translate(-2px,1px)}}
 
+/* アプリ版：やり直し・重ねて開く遊び方・バナー広告のぶんの余白 */
+.redoBar{display:block;height:5px;margin-top:10px;background:#d6ceb9;overflow:hidden}.redoBar b{display:block;height:100%;background:var(--red);transform-origin:left}
+.howtoLayer{position:absolute;inset:0;z-index:9;background:var(--paper)}.howtoLayer iframe{width:100%;height:100%;border:0;display:block}
+.legal{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;margin:0;font-size:13px}.legal a,.legal .linkBtn{color:inherit;font-size:13px;padding:12px 4px;min-height:44px}
+
 /* 一時停止・結果 */
 .panel{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 28px),380px);max-height:calc(100% - 28px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:24px 22px;background:var(--paper);color:var(--ink);border-radius:6px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);cursor:default}
 .panel.wide{width:min(calc(100% - 28px),560px)}
@@ -110,6 +118,8 @@ select{height:44px;border-radius:22px;border:1px solid var(--line);background:rg
 .log .nm{font-weight:700;font-size:15px;line-height:1.4}.log .cl{font-size:14px;line-height:1.5;color:#4a4943}
 .log .g1 b,.log .g2 b,.tally .g1 b,.g1t,.g2t{color:#8f6500}.log .g3 b,.log .g4 b,.g3t,.g4t{color:#3f6b1c}.log .g5 b,.g5t{color:var(--red)}
 
+.panel.redo{top:auto;bottom:24px;transform:translateX(-50%);padding:18px 20px}.redo h2{font-size:22px;margin-bottom:12px}
+
 /* 遊び方 */
 body.doc{background:var(--paper);color:var(--ink)}
 .doc header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:max(8px,env(safe-area-inset-top)) max(16px,calc(50vw - 440px)) 8px;background:var(--ink);color:var(--paper)}
@@ -124,3 +134,4 @@ table{border-collapse:collapse;width:100%}th,td{border-top:1px solid #d6ceb9;pad
 .note{font-size:14px;color:#5b5a55}.cta{max-width:320px!important;margin-top:36px!important}
 @media(hover:none),(pointer:coarse){.pc{display:none}} /* スマホでは PC の操作を載せない */
 @media(prefers-reduced-motion:reduce){.rays.on,.halo.on,.shake #cv{animation:none}}
+.app .titleBox{padding-bottom:calc(var(--b) + 62px)}.app .howtoLayer{bottom:56px}.app .panel{top:calc(50% - 28px);max-height:calc(100% - 84px)}.app .panel.redo{top:auto}

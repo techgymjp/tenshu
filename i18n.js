@@ -1,5 +1,6 @@
 // 20 言語。文言は lang/<言語>.js にあり、使う言語だけを読み込む
 import { IDS } from './castles.js';
+import { APP_KEYS, APP_TEXT } from './lang/app-text.js';
 export const LANGS = { ja: '日本語', en: 'English', es: 'Español', pt: 'Português', de: 'Deutsch', fr: 'Français', it: 'Italiano', ko: '한국어', 'zh-TW': '繁體中文', id: 'Bahasa Indonesia', ru: 'Русский', vi: 'Tiếng Việt', tr: 'Türkçe', th: 'ไทย', ar: 'العربية', hi: 'हिन्दी', bn: 'বাংলা', ur: 'اردو', sw: 'Kiswahili', ta: 'தமிழ்' };
 const RTL = ['ar', 'ur'];
 const KEYS = ('title catch start relax relaxNote how score combo lives loading paused resume toTitle again best maxCombo share more copy copied level boss god godS perfS goodS nbS badS ranks end log shareText ' +
@@ -34,6 +35,7 @@ export function parse(text) {
 export async function setLang(l, save = true) {
   if (!(l in LANGS)) l = 'en';
   try { D = parse((await import(`./lang/${l}.js`)).default); } catch (e) { if (l === 'en') throw e; return setLang('en', false); }
+  APP_KEYS.forEach((k, j) => { D[k] = APP_TEXT[l][j]; });
   lang = l; document.documentElement.lang = l; document.documentElement.dir = RTL.includes(l) ? 'rtl' : 'ltr';
   if (save) try { localStorage.setItem('tenshu-lang', l); } catch (e) { /* ignore */ }
 }

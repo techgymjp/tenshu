@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- app_name はホーム画面に出る短い名前 -->
+    <string name="app_name">天守</string>
+    <string name="title_activity_main">天守 正面を向け！</string>
+    <string name="package_name">jp.techgym.tenshu</string>
+    <string name="custom_url_scheme">jp.techgym.tenshu</string>
+    <!-- AdMob のアプリ ID。いまは Google のテスト用。AdMob に登録したら本番の ID に差し替える -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>
