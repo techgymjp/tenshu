@@ -30,11 +30,12 @@ h1{margin:0;font:800 clamp(38px,11vw,72px)/1.12 var(--head);text-wrap:balance;wo
 .btn:hover{background:#cc3a27}.btn:active{transform:translateY(2px)}
 .btn.sub{background:var(--paper);color:var(--ink);font-size:17px}.btn.sub:hover{background:#fff}
 .btn small{font:400 13px/1.3 var(--body);color:#5b5a55}
+.links{text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}
 .link,.linkBtn{color:inherit;background:none;border:0;min-height:44px;padding:10px 12px;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 @media(min-aspect-ratio:1/1){
   .titleBox{inset-block:0;inset-inline-end:auto;width:min(46%,500px);padding:24px 6vw 24px max(4vw,28px);justify-content:center;align-items:flex-start;text-align:start;background:linear-gradient(90deg,rgba(12,16,24,.88),rgba(12,16,24,.66) 65%,transparent)}
   [dir=rtl] .titleBox{padding-inline:max(4vw,28px) 6vw;background:linear-gradient(-90deg,rgba(12,16,24,.88),rgba(12,16,24,.66) 65%,transparent)}
-  h1{font-size:clamp(30px,min(5vw,11vh),66px)}
+  h1{font-size:clamp(30px,min(4.3vw,11vh),56px)}
   .menu{align-items:flex-start}
 }
 @media(min-aspect-ratio:1/1) and (max-height:430px){.titleBox{padding-block:10px;width:min(54%,500px)}h1{font-size:clamp(26px,9.5vh,40px)}.catch{margin:4px 0 8px;font-size:15px}.menu{gap:7px}.btn{min-height:46px;padding:6px 18px}.link{min-height:36px;padding-block:4px}}

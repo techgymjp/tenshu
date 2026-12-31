@@ -44,6 +44,9 @@ const gradeName = g => (g === 1 ? tr('god') : GN[g]);
 function chip(cls, html = '') { const c = $('chip'); if (cls) c.style.top = `${document.querySelector('.hud').offsetHeight + 12}px`; c.className = 'chip'; c.innerHTML = html; void c.offsetWidth; if (cls) c.className = 'chip show ' + cls; }
 function clue(id) { const c = $('clue'); c.classList.toggle('on', !!id); if (id) { c.innerHTML = '<b></b><span></span>'; c.firstChild.textContent = nameOf(id); c.lastChild.textContent = clueOf(id); } }
 function refresh() {
+  // web-only:start
+  $('storeLink').textContent = ({ ja: 'Android アプリ', es: 'App para Android', pt: 'App para Android', de: 'Android-App', fr: 'Appli Android', it: 'App per Android', ko: 'Android 앱', 'zh-TW': 'Android 應用程式', id: 'Aplikasi Android', ru: 'Android-приложение', vi: 'Ứng dụng Android', tr: 'Android uygulaması', th: 'แอป Android', ar: 'تطبيق Android', hi: 'Android ऐप', bn: 'Android অ্যাপ', ur: 'Android ایپ', sw: 'Programu ya Android', ta: 'Android செயலி' }[lang] || 'Android app') + (lang === 'ja' || lang === 'zh-TW' ? '（Google\u00a0Play）' : ' (Google\u00a0Play)');
+  // web-only:end
   applyI18n(); hud(); document.title = tr('title'); $('howtoLink').href = `howto.html?lang=${lang}`; $('sndBtn').classList.toggle('off', snd.muted); $('privacyLink').href = lang === 'ja' ? 'https://techgym.jp/privacy-policy/' : 'https://techgym.jp/privacy-policy-en/';
   if (G.round) $('levelTag').textContent = tagOf(G.round); if (G.mode === 'end') fillEnd();
 }
